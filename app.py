@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import streamlit as st
 from knowledge.retriever import KnowledgeBase
+from core.engine import SaeedLMCore
 from learning.journal import record as journal_record
 
 ROOT = Path(__file__).resolve().parent
@@ -165,118 +166,23 @@ LAST_SOURCE = "A8"
 def generate_reply(question, vocab, id_to_token, transition):
     global LAST_SOURCE
 
-    normalized = normalize(question)
+    result = core_engine.respond(question)
+    LAST_SOURCE = result.source
+    return result.text
 
-    # 1) الهوية المستقلة لـ SaeedLM
-    identity_queries = {
-        "من انت",
-        "عرف بنفسك",
-        "من انت يا سعيد ال ام",
-    }
-    if normalized in identity_queries:
-        LAST_SOURCE = "SaeedLM identity"
-        return (
-            "أنا SaeedLM، مساعد لغوي عربي متخصص في التسويق الرقمي، "
-            "ومشروع لغوي مستقل عن Saeed LogiC."
-        )
-
-    # 2) التحيات والردود الثابتة
-    for greeting, reply in sorted(
-        GREETINGS.items(),
-        key=lambda item: len(normalize(item[0])),
-        reverse=True,
-    ):
-        phrase = normalize(greeting)
-        if normalized == phrase or normalized.startswith(phrase + " "):
-            LAST_SOURCE = "greeting"
-            return reply
-
-    # 3) قاعدة المعرفة مع حماية هوية SaeedLM
-    try:
-        matches = kb.search(question, top_k=3, min_score=5.0)
-
-        for score, entry, matched in matches:
-            content = str(entry.get("content", "")).strip()
-            combined = (
-                str(entry.get("title", "")) + " " + content
-            ).lower()
-
-            asks_logic = (
-                "logic" in normalized or "لوجيك" in normalized
-            )
-            is_logic_identity = (
-                "saeed logic" in combined or "سعيد لوجيك" in combined
-            )
-
-            if is_logic_identity and not asks_logic:
-                continue
-
-            if content:
-                LAST_SOURCE = "knowledge"
-                return content
-    except Exception:
-        pass
-
-    # 4) استرجاع دروس V4 المحضرة
-    try:
-        lesson_matches = search_lessons(question, lessons)
-        if lesson_matches:
-            content = str(
-                lesson_matches[0][1].get("content", "")
-            ).strip()
-
-            if content:
-                LAST_SOURCE = "V4 lesson retrieval"
-                return content
-    except Exception:
-        pass
-
-    # 5) نموذج A8 الاحتياطي دون تعديل أوزانه
-    tokens = TOKEN_PATTERN.findall(question)
-    if not tokens:
-        LAST_SOURCE = "A8"
-        return "اكتب سؤالاً أو عبارة أولاً."
-
-    ids = [vocab.get(token, vocab["[UNK]"]) for token in tokens]
-    current = ids[-1]
-    generated = []
-    rng = np.random.default_rng()
-
-    blocked = [
-        vocab[token]
-        for token in ("[BOS]", "[USER]", "[UNK]", "[SYSTEM]")
-        if token in vocab
-    ]
-    eos = vocab["[EOS]"]
-
-    for _ in range(35):
-        probs = transition[current].copy()
-        probs[blocked] = 0.0
-        total = probs.sum()
-
-        if not np.isfinite(total) or total <= 0:
-            break
-
-        current = int(
-            rng.choice(len(probs), p=probs / total)
-        )
-
-        if current == eos:
-            break
-
-        token = id_to_token.get(current, "")
-        if token and not token.startswith("["):
-            generated.append(token)
-
-    LAST_SOURCE = "A8"
-    return " ".join(generated).strip() or (
-        "لم يتمكن النموذج من توليد إجابة. جرّب عبارة أخرى."
-    )
 
 try:
     vocab, id_to_token, transition = load_model()
     kb = KnowledgeBase()
     lessons = load_lessons()
+
+    core_engine = SaeedLMCore(
+        knowledge_base=kb,
+        lessons=lessons,
+        vocab=vocab,
+        id_to_token=id_to_token,
+        transition=transition,
+    )
 except Exception as exc:
     st.error(f"تعذر تحميل النموذج: {exc}")
     st.stop()
