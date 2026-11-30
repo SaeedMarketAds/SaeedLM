@@ -381,10 +381,11 @@ if avatar_path and avatar_path.is_file():
     )
 
     with voice_slot:
-        st.iframe(
+        st.components.v1.html(
             voice_html,
             height=390,
-            )
+            scrolling=False,
+        )
 
 # ===== END VOICE + LIGHT =====
 
