@@ -71,9 +71,6 @@ avatar_data_uri = (
     if avatar_path else ""
 )
 
-voice_slot = st.empty()
-
-
 st.markdown(
     """
     <div style="text-align:center;padding:18px;
@@ -198,6 +195,8 @@ if st.button("مسح المحادثة"):
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
+
+voice_slot = st.empty()
 
 question = st.chat_input("اكتب رسالتك إلى SaeedLM...")
 
@@ -399,7 +398,8 @@ def render_saeed_voice_component(answer_text: str, avatar_uri: str):
 
     components.html(html, height=340)
 
-render_saeed_voice_component(latest_answer, avatar_data_uri)
+with voice_slot.container():
+    render_saeed_voice_component(latest_answer, avatar_data_uri)
 
 # ===== END VOICE + LIGHT =====
 
