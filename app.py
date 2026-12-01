@@ -3,11 +3,11 @@ import base64
 import json
 import re
 import shutil
-import subprocess
 from pathlib import Path
 
 import numpy as np
 import streamlit as st
+import streamlit.components.v1 as components
 from knowledge.retriever import KnowledgeBase
 from core.engine import SaeedLMCore
 from learning.journal import record as journal_record
@@ -220,8 +220,7 @@ if question:
         st.markdown(answer)
 
 
-# ===== SAeedLM GOOGLE SYSTEM VOICE + GLOW =====
-
+# ===== SAeedLM VOICE + INTERACTIVE LIGHT =====
 latest_answer = next(
     (
         m["content"]
@@ -231,120 +230,176 @@ latest_answer = next(
     ""
 )
 
+def render_saeed_voice_component(answer_text: str, avatar_uri: str):
+    # حماية النص من إغلاق وسم </script> داخل HTML
+    escaped_answer = re.sub(r"</script", "<\\/script", answer_text or "", flags=re.IGNORECASE)
+    safe_answer = json.dumps(escaped_answer, ensure_ascii=False)
+    safe_avatar = json.dumps(avatar_uri or "", ensure_ascii=False)
+    disabled_attr = "" if (answer_text and answer_text.strip()) else "disabled"
 
-@st.fragment(run_every="500ms")
-def saeed_voice_panel():
-
-    process = st.session_state.get("saeed_tts_process")
-
-    if process is not None and process.poll() is not None:
-        st.session_state.saeed_tts_process = None
-        process = None
-
-    speaking = process is not None
-
-    st.markdown("""
-    <style>
-    .saeed-voice-panel {
-        text-align: center;
-        padding: 18px;
-        border: 1px solid #D4AF37;
-        border-radius: 18px;
-        background: linear-gradient(145deg, #07111f, #10243b);
-    }
-
-    .saeed-avatar {
-        width: 180px;
-        height: 180px;
-        object-fit: cover;
-        border-radius: 50%;
-        border: 3px solid #00E5FF;
-        box-shadow: 0 0 14px #00E5FF;
-        transition: all .3s ease;
-    }
-
-    .saeed-speaking .saeed-avatar {
-        animation: saeedGlow 1.2s infinite alternate;
-    }
-
-    @keyframes saeedGlow {
-        0% {
+    html = f"""
+    <html>
+    <head>
+      <style>
+        body {{
+          margin: 0;
+          padding: 0;
+          background: transparent;
+          font-family: sans-serif;
+          color: #ffffff;
+        }}
+        .panel {{
+          text-align: center;
+          padding: 18px;
+          border: 1px solid #D4AF37;
+          border-radius: 18px;
+          background: linear-gradient(145deg, #07111f, #10243b);
+        }}
+        .avatar {{
+          width: 170px;
+          height: 170px;
+          object-fit: cover;
+          border-radius: 50%;
+          border: 3px solid #00E5FF;
+          box-shadow: 0 0 14px #00E5FF;
+          transition: all 0.3s ease;
+        }}
+        .panel.speaking .avatar {{
+          animation: saeedGlow 1.2s infinite alternate;
+        }}
+        @keyframes saeedGlow {{
+          0% {{
             box-shadow: 0 0 12px #00E5FF, 0 0 25px #00E5FF;
             border-color: #00E5FF;
             transform: scale(1);
-        }
-
-        100% {
-            box-shadow: 0 0 30px #00E5FF,
-                        0 0 55px #D4AF37,
-                        0 0 75px #D4AF37;
+          }}
+          100% {{
+            box-shadow: 0 0 28px #00E5FF, 0 0 55px #D4AF37, 0 0 75px #D4AF37;
             border-color: #D4AF37;
             transform: scale(1.045);
-        }
-    }
+          }}
+        }}
+        h3 {{
+          color: #D4AF37;
+          margin: 12px 0 6px;
+          font-size: 22px;
+        }}
+        #status {{
+          margin: 6px 0 14px;
+          color: #00e5ff;
+          font-size: 15px;
+        }}
+        button {{
+          border: 1px solid #00E5FF;
+          border-radius: 12px;
+          padding: 10px 16px;
+          margin: 4px;
+          color: #ffffff;
+          background: #102c49;
+          font-size: 14px;
+          cursor: pointer;
+        }}
+        button:disabled {{
+          opacity: 0.45;
+          cursor: not-allowed;
+        }}
+      </style>
+    </head>
+    <body>
+      <div class="panel" id="panel">
+        <img class="avatar" id="avatarImg" alt="SaeedLM">
+        <h3>🤖 SaeedLM</h3>
+        <p id="status">{"جاهز للتحدث معك" if not disabled_attr else "اكتب رسالة أولاً للحصول على إجابة صوتية."}</p>
+        <button id="speak" {disabled_attr}>🔊 استمع إلى الإجابة</button>
+        <button id="stop">⏹ إيقاف الصوت</button>
+      </div>
 
-    .saeed-title {
-        color: #D4AF37;
-        font-size: 22px;
-        font-weight: bold;
-        margin: 12px;
-    }
-    </style>
-    """, unsafe_allow_html=True)
+      <script>
+        const answer = {safe_answer};
+        const avatarUri = {safe_avatar};
+        const avatarImg = document.getElementById("avatarImg");
+        if (avatarUri) {{
+          avatarImg.src = avatarUri;
+        }} else {{
+          avatarImg.style.display = "none";
+        }}
 
-    image_html = ""
+        const panel = document.getElementById("panel");
+        const status = document.getElementById("status");
+        const speak = document.getElementById("speak");
+        const stop = document.getElementById("stop");
 
-    if avatar_data_uri:
-        image_html = (
-            '<img class="saeed-avatar" src="'
-            + avatar_data_uri
-            + '" alt="SaeedLM">'
-        )
+        let selectedArabicVoice = null;
 
-    panel_class = "saeed-voice-panel"
+        function refreshVoices() {{
+          if (!("speechSynthesis" in window)) return;
+          const voices = window.speechSynthesis.getVoices() || [];
+          selectedArabicVoice =
+            voices.find(v => v.lang && v.lang.toLowerCase() === "ar-sa") ||
+            voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ar")) ||
+            null;
+        }}
 
-    if speaking:
-        panel_class += " saeed-speaking"
+        if ("speechSynthesis" in window) {{
+          refreshVoices();
+          window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+        }}
 
-    st.markdown(
-        f'<div class="{panel_class}">'
-        f'{image_html}'
-        '<div class="saeed-title">SaeedLM</div>'
-        '</div>',
-        unsafe_allow_html=True
-    )
+        function startSpeech() {{
+          if (!answer || !("speechSynthesis" in window)) {{
+            panel.classList.remove("speaking");
+            status.textContent = "الصوت غير متاح في المتصفح";
+            return;
+          }}
 
-    if speaking:
-        st.success("🟢 سعيد يتحدث الآن... الإضاءة نشطة")
-    else:
-        st.caption("🔊 محرك Google العربي | ar-SA | سرعة 0.90")
+          refreshVoices();
+          window.speechSynthesis.cancel();
 
-    if latest_answer and not speaking:
-        if st.button(
-            "🔊 استمع إلى إجابة SaeedLM",
-            key="saeed_google_speak"
-        ):
-            try:
-                st.session_state.saeed_tts_process = subprocess.Popen(
-                    [
-                        "termux-tts-speak",
-                        "-e", "com.google.android.tts",
-                        "-l", "ar",
-                        "-n", "SA",
-                        "-r", "0.90",
-                        latest_answer
-                    ],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL
-                )
-            except Exception as error:
-                st.error(f"تعذر تشغيل الصوت: {error}")
+          const utterance = new SpeechSynthesisUtterance(answer);
+          utterance.lang = "ar-SA";
+          utterance.rate = 0.93;
+          utterance.pitch = 1.02;
 
-    elif not latest_answer:
-        st.info("اكتب رسالة أولاً للحصول على إجابة صوتية.")
+          if (selectedArabicVoice) {{
+            utterance.voice = selectedArabicVoice;
+            utterance.lang = selectedArabicVoice.lang || "ar-SA";
+          }}
 
+          utterance.onstart = function() {{
+            panel.classList.add("speaking");
+            status.textContent = "🟢 سعيد يتحدث الآن...";
+          }};
+          utterance.onend = function() {{
+            panel.classList.remove("speaking");
+            status.textContent = "اكتمل الحديث";
+          }};
+          utterance.onerror = function() {{
+            panel.classList.remove("speaking");
+            status.textContent = "تعذر تشغيل الصوت";
+          }};
 
-saeed_voice_panel()
+          window.speechSynthesis.speak(utterance);
+        }}
+
+        if (speak) {{
+          speak.onclick = startSpeech;
+        }}
+
+        stop.onclick = function() {{
+          if ("speechSynthesis" in window) {{
+            window.speechSynthesis.cancel();
+          }}
+          panel.classList.remove("speaking");
+          status.textContent = "تم إيقاف الصوت";
+        }};
+      </script>
+    </body>
+    </html>
+    """
+
+    components.html(html, height=340)
+
+render_saeed_voice_component(latest_answer, avatar_data_uri)
 
 # ===== END VOICE + LIGHT =====
 
