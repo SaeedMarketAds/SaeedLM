@@ -231,6 +231,7 @@ latest_answer = next(
     ""
 )
 
+
 @st.fragment(run_every="500ms")
 def saeed_voice_panel():
 
@@ -245,53 +246,54 @@ def saeed_voice_panel():
     st.markdown("""
     <style>
     .saeed-voice-panel {
-        text-align:center;
-        padding:18px;
-        border:1px solid #D4AF37;
-        border-radius:18px;
-        background:linear-gradient(145deg,#07111f,#10243b);
+        text-align: center;
+        padding: 18px;
+        border: 1px solid #D4AF37;
+        border-radius: 18px;
+        background: linear-gradient(145deg, #07111f, #10243b);
     }
 
     .saeed-avatar {
-        width:180px;
-        height:180px;
-        object-fit:cover;
-        border-radius:50%;
-        border:3px solid #00E5FF;
-        box-shadow:0 0 14px #00E5FF;
-        transition:all .3s ease;
+        width: 180px;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 3px solid #00E5FF;
+        box-shadow: 0 0 14px #00E5FF;
+        transition: all .3s ease;
     }
 
     .saeed-speaking .saeed-avatar {
-        animation:saeedGlow 1.2s infinite alternate;
+        animation: saeedGlow 1.2s infinite alternate;
     }
 
     @keyframes saeedGlow {
         0% {
-            box-shadow:0 0 12px #00E5FF,
-                       0 0 25px #00E5FF;
-            border-color:#00E5FF;
-            transform:scale(1);
+            box-shadow: 0 0 12px #00E5FF, 0 0 25px #00E5FF;
+            border-color: #00E5FF;
+            transform: scale(1);
         }
+
         100% {
-            box-shadow:0 0 30px #00E5FF,
-                       0 0 55px #D4AF37,
-                       0 0 75px #D4AF37;
-            border-color:#D4AF37;
-            transform:scale(1.045);
+            box-shadow: 0 0 30px #00E5FF,
+                        0 0 55px #D4AF37,
+                        0 0 75px #D4AF37;
+            border-color: #D4AF37;
+            transform: scale(1.045);
         }
     }
 
     .saeed-title {
-        color:#D4AF37;
-        font-size:22px;
-        font-weight:bold;
-        margin:12px;
+        color: #D4AF37;
+        font-size: 22px;
+        font-weight: bold;
+        margin: 12px;
     }
     </style>
     """, unsafe_allow_html=True)
 
     image_html = ""
+
     if avatar_data_uri:
         image_html = (
             '<img class="saeed-avatar" src="'
@@ -300,6 +302,7 @@ def saeed_voice_panel():
         )
 
     panel_class = "saeed-voice-panel"
+
     if speaking:
         panel_class += " saeed-speaking"
 
@@ -339,6 +342,7 @@ def saeed_voice_panel():
 
     elif not latest_answer:
         st.info("اكتب رسالة أولاً للحصول على إجابة صوتية.")
+
 
 saeed_voice_panel()
 
