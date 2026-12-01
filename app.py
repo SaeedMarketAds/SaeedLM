@@ -2,6 +2,8 @@
 import base64
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -57,7 +59,7 @@ def normalize(text):
 st.set_page_config(
     page_title="SaeedLM",
     page_icon="🧠",
-    layout="centered",
+    layout="wide",
 )
 
 avatar_path = next(
@@ -76,9 +78,9 @@ voice_slot = st.empty()
 st.markdown(
     """
     <div style="text-align:center;padding:18px;
-                background:#07111f;border:1px solid #ffc52f;
+                background:#07111f;border:1px solid #D4AF37;
                 border-radius:14px;">
-      <h1 style="color:#ffc52f;">🧠 SaeedLM</h1>
+      <h1 style="color:#D4AF37;">🧠 SaeedLM</h1>
       <p style="color:#00e5ff;">نموذج لغوي عربي تجريبي مستقل</p>
     </div>
     """,
@@ -219,7 +221,8 @@ if question:
         st.markdown(answer)
 
 
-# ===== SAeedLM VOICE + INTERACTIVE LIGHT =====
+# ===== SAeedLM GOOGLE SYSTEM VOICE + GLOW =====
+
 latest_answer = next(
     (
         m["content"]
@@ -229,163 +232,116 @@ latest_answer = next(
     ""
 )
 
-if avatar_path and avatar_path.is_file():
+@st.fragment(run_every="500ms")
+def saeed_voice_panel():
 
-    voice_html = """
-    <html>
-    <head>
+    process = st.session_state.get("saeed_tts_process")
+
+    if process is not None and process.poll() is not None:
+        st.session_state.saeed_tts_process = None
+        process = None
+
+    speaking = process is not None
+
+    st.markdown("""
     <style>
-      body {
-        margin: 0;
-        background: transparent;
-        font-family: sans-serif;
-        color: white;
-      }
+    .saeed-voice-panel {
+        text-align:center;
+        padding:18px;
+        border:1px solid #D4AF37;
+        border-radius:18px;
+        background:linear-gradient(145deg,#07111f,#10243b);
+    }
 
-      .panel {
-        text-align: center;
-        padding: 16px;
-        border: 1px solid #b89535;
-        border-radius: 18px;
-        background: #07111f;
-      }
+    .saeed-avatar {
+        width:180px;
+        height:180px;
+        object-fit:cover;
+        border-radius:50%;
+        border:3px solid #00E5FF;
+        box-shadow:0 0 14px #00E5FF;
+        transition:all .3s ease;
+    }
 
-      .avatar {
-        width: 145px;
-        height: 145px;
-        object-fit: cover;
-        border-radius: 50%;
-        border: 3px solid #168bff;
-        box-shadow: 0 0 15px #087bff;
-        transition: .3s;
-      }
+    .saeed-speaking .saeed-avatar {
+        animation:saeedGlow 1.2s infinite alternate;
+    }
 
-      .speaking .avatar {
-        animation: glow 1.2s infinite alternate;
-      }
-
-      @keyframes glow {
-        from {
-          box-shadow: 0 0 12px #00cfff,
-                      0 0 25px #087bff;
-          border-color: #00e5ff;
-          transform: scale(1);
+    @keyframes saeedGlow {
+        0% {
+            box-shadow:0 0 12px #00E5FF,
+                       0 0 25px #00E5FF;
+            border-color:#00E5FF;
+            transform:scale(1);
         }
-        to {
-          box-shadow: 0 0 25px #00e5ff,
-                      0 0 55px #d4af37;
-          border-color: #ffd700;
-          transform: scale(1.035);
+        100% {
+            box-shadow:0 0 30px #00E5FF,
+                       0 0 55px #D4AF37,
+                       0 0 75px #D4AF37;
+            border-color:#D4AF37;
+            transform:scale(1.045);
         }
-      }
+    }
 
-      h3 {
-        color: #ffc52f;
-        margin: 12px;
-      }
-
-      button {
-        border: 1px solid #00cfff;
-        border-radius: 12px;
-        padding: 11px 17px;
-        margin: 5px;
-        color: white;
-        background: #102c49;
-        font-size: 15px;
-      }
-
-      button:disabled {
-        opacity: .4;
-      }
+    .saeed-title {
+        color:#D4AF37;
+        font-size:22px;
+        font-weight:bold;
+        margin:12px;
+    }
     </style>
-    </head>
+    """, unsafe_allow_html=True)
 
-    <body>
-      <div class="panel" id="panel">
-        <img class="avatar" src="__AVATAR__" alt="SaeedLM">
-        <h3>🤖 SaeedLM</h3>
-        <p id="status">جاهز للتحدث معك</p>
-
-        <button id="speak" __DISABLED__>🔊 استمع إلى الإجابة</button>
-        <button id="stop">⏹ إيقاف الصوت</button>
-      </div>
-
-      <script>
-        const answer = __TEXT__;
-        const panel = document.getElementById("panel");
-        const status = document.getElementById("status");
-
-        const speak = document.getElementById("speak");
-        const stop = document.getElementById("stop");
-
-        speak.onclick = function() {
-          if (!answer || !window.speechSynthesis) {
-            status.textContent = "الصوت غير متاح في المتصفح";
-            return;
-          }
-
-          speechSynthesis.cancel();
-
-          const utterance = new SpeechSynthesisUtterance(answer);
-          utterance.lang = "ar-SA";
-          utterance.rate = 0.92;
-          utterance.pitch = 1.03;
-
-          const voices = speechSynthesis.getVoices();
-          const arabicVoice = voices.find(
-            v => v.lang.toLowerCase().startsWith("ar")
-          );
-
-          if (arabicVoice) {
-            utterance.voice = arabicVoice;
-          }
-
-          utterance.onstart = function() {
-            panel.classList.add("speaking");
-            status.textContent = "🟢 سعيد يتحدث الآن...";
-          };
-
-          utterance.onend = function() {
-            panel.classList.remove("speaking");
-            status.textContent = "اكتمل الحديث";
-          };
-
-          utterance.onerror = function() {
-            panel.classList.remove("speaking");
-            status.textContent = "تعذر تشغيل الصوت";
-          };
-
-          speechSynthesis.speak(utterance);
-        };
-
-        stop.onclick = function() {
-          speechSynthesis.cancel();
-          panel.classList.remove("speaking");
-          status.textContent = "تم إيقاف الصوت";
-        };
-      </script>
-    </body>
-    </html>
-    """
-
-    voice_html = (
-        voice_html
-        .replace("__TEXT__", json.dumps(
-            latest_answer, ensure_ascii=False
-        ))
-        .replace("__AVATAR__", avatar_data_uri)
-        .replace(
-            "__DISABLED__",
-            "" if latest_answer else "disabled"
+    image_html = ""
+    if avatar_data_uri:
+        image_html = (
+            '<img class="saeed-avatar" src="'
+            + avatar_data_uri
+            + '" alt="SaeedLM">'
         )
+
+    panel_class = "saeed-voice-panel"
+    if speaking:
+        panel_class += " saeed-speaking"
+
+    st.markdown(
+        f'<div class="{panel_class}">'
+        f'{image_html}'
+        '<div class="saeed-title">🤖 SaeedLM</div>'
+        '</div>',
+        unsafe_allow_html=True
     )
 
-    with voice_slot:
-        st.components.v1.html(
-            voice_html,
-            height=390,
-            scrolling=False,
-        )
+    if speaking:
+        st.success("🟢 سعيد يتحدث الآن... الإضاءة نشطة")
+    else:
+        st.caption("🔊 محرك Google العربي | ar-SA | سرعة 0.90")
+
+    if latest_answer and not speaking:
+        if st.button(
+            "🔊 استمع إلى إجابة SaeedLM",
+            key="saeed_google_speak"
+        ):
+            try:
+                st.session_state.saeed_tts_process = subprocess.Popen(
+                    [
+                        "termux-tts-speak",
+                        "-e", "com.google.android.tts",
+                        "-l", "ar",
+                        "-n", "SA",
+                        "-r", "0.90",
+                        latest_answer
+                    ],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL
+                )
+            except Exception as error:
+                st.error(f"تعذر تشغيل الصوت: {error}")
+
+    elif not latest_answer:
+        st.info("اكتب رسالة أولاً للحصول على إجابة صوتية.")
+
+saeed_voice_panel()
 
 # ===== END VOICE + LIGHT =====
 

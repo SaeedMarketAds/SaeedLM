@@ -66,6 +66,19 @@ def canonical_token(token):
     elif len(token) > 4 and token.endswith("ا"):
         token = token[:-1]
 
+    # Explicit Arabic morphology aliases
+    aliases = {
+        "قناه": "قنوات",
+        "قنوات": "قنوات",
+        "عايد": "عائد",
+        "عوايد": "عائد",
+        "نتيج": "نتائج",
+        "نتايج": "نتائج",
+        "انشي": "انشاء",
+    }
+
+    token = aliases.get(token, token)
+
     return token
 
 

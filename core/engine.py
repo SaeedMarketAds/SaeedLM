@@ -58,7 +58,7 @@ class CoreResult:
 
 
 class SaeedLMCore:
-    """Coordinates identity, greetings, knowledge, lessons and A8."""
+    """Coordinates responses; A8 is experimental, not a trusted fallback."""
 
     def __init__(
         self,
@@ -239,5 +239,9 @@ class SaeedLMCore:
         except Exception:
             pass
 
-        # 5. نموذج A8 الاحتياطي
-        return self._generate_a8(question)
+        # 5. لا تستخدم A8 كإجابة تلقائية غير موثوقة
+        return CoreResult(
+            "لا أملك حاليًا معلومات موثوقة كافية للإجابة عن هذا السؤال. "
+            "يمكنني المساعدة إذا زودتني بمصدر أو تفاصيل إضافية.",
+            "unknown",
+        )

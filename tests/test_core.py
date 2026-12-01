@@ -69,8 +69,16 @@ def test_lesson_retrieval():
     assert result.source == "V4 lesson retrieval"
 
 
-def test_a8_fallback():
+def test_unknown_question_does_not_use_a8_as_reliable_answer():
     result = make_core().respond("سؤال غير معروف")
+
+    assert result.source == "unknown"
+    assert "لا أملك" in result.text
+
+
+def test_a8_remains_available_for_experimental_generation():
+    result = make_core()._generate_a8("سؤال تجريبي")
+
     assert result.source == "A8"
     assert result.text
 
