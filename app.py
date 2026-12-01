@@ -18,7 +18,6 @@ MODEL_PATH = ROOT / "model" / "bigram_model_a8.npz"
 
 AVATAR_CANDIDATES = [
     ROOT / "saeedlm_avatar.png",
-    ROOT / "saeedlm_robot.png",
 ]
 
 TOKEN_PATTERN = re.compile(
@@ -307,7 +306,7 @@ def saeed_voice_panel():
     st.markdown(
         f'<div class="{panel_class}">'
         f'{image_html}'
-        '<div class="saeed-title">🤖 SaeedLM</div>'
+        '<div class="saeed-title">SaeedLM</div>'
         '</div>',
         unsafe_allow_html=True
     )
