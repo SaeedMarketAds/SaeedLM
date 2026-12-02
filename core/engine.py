@@ -87,6 +87,9 @@ class SaeedLMCore:
         results = []
 
         for lesson in lessons:
+            if lesson.get("status") not in {"approved", "trained"}:
+                continue
+
             fields = " ".join(
                 str(lesson.get(key, ""))
                 for key in (

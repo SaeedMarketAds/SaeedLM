@@ -61,6 +61,64 @@ st.set_page_config(
     layout="wide",
 )
 
+
+# ===== SAEEDLM COLORS THEME =====
+st.markdown("""
+<style>
+.stApp {
+    background: #07111F;
+    color: #F4F7FC;
+}
+
+h1, h2, h3 {
+    color: #D4AF37 !important;
+}
+
+.stTabs [data-baseweb="tab"] {
+    color: #B8C5D9;
+    font-weight: 700;
+}
+
+.stTabs [aria-selected="true"] {
+    color: #D4AF37 !important;
+    border-bottom: 3px solid #D4AF37 !important;
+}
+
+.stButton > button,
+.stFormSubmitButton > button {
+    background: linear-gradient(135deg, #D4AF37, #A98220);
+    color: #07111F;
+    border: 1px solid #E7C65C;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.stButton > button:hover {
+    border-color: #00D9E8;
+    color: #00D9E8;
+}
+
+[data-testid="stMetric"] {
+    background: #142236;
+    border: 1px solid #34445B;
+    padding: 14px;
+    border-radius: 12px;
+}
+
+[data-testid="stExpander"] {
+    background: #101D30;
+    border: 1px solid #34445B;
+    border-radius: 12px;
+}
+
+hr {
+    border-color: #D4AF37;
+}
+</style>
+""", unsafe_allow_html=True)
+# ===== END SAEEDLM COLORS THEME =====
+
+
 avatar_path = next(
     (p for p in AVATAR_CANDIDATES if p.is_file()),
     None

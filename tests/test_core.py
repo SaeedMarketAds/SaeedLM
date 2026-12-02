@@ -58,6 +58,7 @@ def test_knowledge_retrieval():
 def test_lesson_retrieval():
     lessons = [{
         "lesson_id": "L01",
+        "status": "approved",
         "title": "تحليل الجمهور",
         "content": "تحليل الجمهور المستهدف وتحديد احتياجات العملاء."
     }]
@@ -140,3 +141,35 @@ def test_marketing_question_mentioning_logic_is_not_identity_request():
 
     assert result.source == "knowledge"
     assert "الاستراتيجية التسويقية" in result.text
+
+
+def test_prepared_lesson_is_not_retrieved():
+    lessons = [{
+        "lesson_id": "L02",
+        "status": "prepared_not_trained",
+        "title": "تحليل الجمهور",
+        "content": "تحليل الجمهور المستهدف وتحديد احتياجات العملاء.",
+    }]
+    result = make_core(lessons=lessons).respond("تحليل الجمهور المستهدف")
+    assert result.source == "unknown"
+
+
+def test_trained_lesson_is_retrieved():
+    lessons = [{
+        "lesson_id": "L03",
+        "status": "trained",
+        "title": "تحليل الجمهور",
+        "content": "تحليل الجمهور المستهدف وتحديد احتياجات العملاء.",
+    }]
+    result = make_core(lessons=lessons).respond("تحليل الجمهور المستهدف")
+    assert result.source == "V4 lesson retrieval"
+
+
+def test_lesson_without_status_is_not_retrieved():
+    lessons = [{
+        "lesson_id": "L04",
+        "title": "تحليل الجمهور",
+        "content": "تحليل الجمهور المستهدف وتحديد احتياجات العملاء.",
+    }]
+    result = make_core(lessons=lessons).respond("تحليل الجمهور المستهدف")
+    assert result.source == "unknown"

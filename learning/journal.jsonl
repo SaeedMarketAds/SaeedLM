@@ -1,1 +1,45 @@
 {"timestamp": "2026-10-11T01:26:08.861264+00:00", "kind": "knowledge", "title": "هوية SaeedLM", "details": "أنا SaeedLM، نموذج قيد التطوير. تسجيل المعرفة لا يعني أن أوزاني تغيرت."}
+{"timestamp": "2026-11-25T23:38:30.525417+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: السلام عليكم ورحمة الله "}
+{"timestamp": "2026-11-25T23:38:53.299078+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: كيف حالك "}
+{"timestamp": "2026-11-25T23:39:12.622523+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: V4 lesson L01 | السؤال: من انت"}
+{"timestamp": "2026-11-25T23:54:58.919465+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: السلام عليكم ورحمة الله "}
+{"timestamp": "2026-11-26T00:02:15.008131+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: السلام عليكم ورحمة الله وبركاتة "}
+{"timestamp": "2026-11-26T00:02:33.637973+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: knowledge | السؤال: من هو سعيد المسوري "}
+{"timestamp": "2026-11-27T21:36:55.673439+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: السلام عليكم ورحمة الله "}
+{"timestamp": "2026-11-27T21:37:22.509534+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: كيف حالك "}
+{"timestamp": "2026-11-27T21:37:41.180911+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: knowledge | السؤال: اريد اعلان "}
+{"timestamp": "2026-11-27T21:38:15.397405+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: knowledge | السؤال: اريد اعلان للمركز الدولي للهواتف الذكية "}
+{"timestamp": "2026-11-27T23:07:45.860011+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: knowledge | السؤال: ما الفرق بين SaeedLM وSaeed LogiC؟"}
+{"timestamp": "2026-11-27T23:08:38.721385+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: knowledge | السؤال: هل SaeedLM هو نفسه Saeed LogiC؟ وضح الفرق."}
+{"timestamp": "2026-11-27T23:09:04.616697+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: knowledge | السؤال: اشرح لي SaeedMarketAds وعلاقته بـ Saeed LogiC."}
+{"timestamp": "2026-11-27T23:09:37.522159+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: A8 | السؤال: من أنت؟ وما تخصصك؟"}
+{"timestamp": "2026-11-27T23:10:26.411773+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: V4 lesson retrieval | السؤال: كيف تميز بين الحقيقة والتوقع في إجاباتك؟"}
+{"timestamp": "2026-11-27T23:11:14.944677+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: knowledge | السؤال: ما الذي يجب عليك فعله عندما لا تمتلك معلومات كافية للإجابة؟"}
+{"timestamp": "2026-11-27T23:11:53.471213+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: V4 lesson retrieval | السؤال: هل أنت مساعد لغوي مستقل أم تعتمد على نموذج خارجي؟"}
+{"timestamp": "2026-11-27T23:12:29.061860+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: V4 lesson retrieval | السؤال: اشرح هوية SaeedLM لمستخدم جديد."}
+{"timestamp": "2026-11-27T23:13:17.050168+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: knowledge | السؤال: ما هو التسويق الرقمي؟ اشرح لي بطريقة عملية."}
+{"timestamp": "2026-11-27T23:13:43.141526+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: A8 | السؤال: إذا كانت المشاهدات كثيرة والمبيعات قليلة، فما الأسباب المحتملة؟"}
+{"timestamp": "2026-11-27T23:14:13.191131+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: A8 | السؤال: حلل هذه المشكلة واقترح ثلاث خطوات عملية لتحسين المبيعات."}
+{"timestamp": "2026-11-27T23:14:51.203550+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: knowledge | السؤال: لدي منتج سعره 20 دولاراً وعمولتي 10%، كم أربح من بيع 50 قطعة؟"}
+{"timestamp": "2026-11-27T23:15:10.298835+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: knowledge | السؤال: ما أفضل طريقة لتسويق منتج عبر فيسبوك؟"}
+{"timestamp": "2026-11-27T23:15:30.614759+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: knowledge | السؤال: ما الفرق بين التسويق بالعمولة والتجارة الإلكترونية؟"}
+{"timestamp": "2026-11-27T23:15:54.251968+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: knowledge | السؤال: كيف أختار منتجاً مناسباً للتسويق بالعمولة؟"}
+{"timestamp": "2026-11-28T00:15:38.293985+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: السلام عليكم "}
+{"timestamp": "2026-11-28T00:27:14.901333+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: السلام عليكم "}
+{"timestamp": "2026-11-28T00:30:27.391884+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: A8 | السؤال: من أنت؟ وما الهدف من تطويرك؟"}
+{"timestamp": "2026-11-30T01:51:52.639019+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: السلام عليكم ورحمة الله "}
+{"timestamp": "2026-11-30T01:58:02.237521+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: السلام عليكم ورحمة الله وبركاتة "}
+{"timestamp": "2026-11-30T02:01:35.555496+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: السلام عليكم ورحمة الله وبركاتة "}
+{"timestamp": "2026-11-30T02:08:18.418759+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: السلام عليكم ورحمة الله "}
+{"timestamp": "2026-11-30T02:08:51.274582+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: كيف حالك "}
+{"timestamp": "2026-11-30T02:20:25.483074+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: السلام عليكم ورحمة الله "}
+{"timestamp": "2026-12-01T02:00:58.323313+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: السلام عليكم "}
+{"timestamp": "2026-12-01T02:01:33.121511+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: كيف حالك "}
+{"timestamp": "2026-12-01T02:06:51.305593+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: السلام عليكم ورحمة الله "}
+{"timestamp": "2026-12-01T02:34:50.452414+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال:  السلام عليكم ورحمة الله "}
+{"timestamp": "2026-12-01T11:44:48.796226+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: السلام عليكم ورحمة الله "}
+{"timestamp": "2026-12-01T12:06:40.512017+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: knowledge | السؤال: من هو سعيد المسوري ابورائد "}
+{"timestamp": "2026-12-01T22:33:44.674446+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: السلام عليكم ورحمة الله وبركاتة "}
+{"timestamp": "2026-12-01T22:34:10.715324+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: كيف حالك "}
+{"timestamp": "2026-12-01T23:14:38.890186+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: greeting | السؤال: السلام عليكم ورحمة الله "}
+{"timestamp": "2026-12-01T23:15:31.093077+00:00", "kind": "interaction", "title": "محادثة SaeedLM", "details": "المصدر: knowledge | السؤال: اريد اعلان"}
