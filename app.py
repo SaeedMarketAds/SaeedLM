@@ -44,6 +44,63 @@ GREETINGS = {
 
 
 
+# ===== SAeedLM SPEECH-TO-TEXT HELPER =====
+WHISPER_CPP_BIN = Path.home() / "Saeed-market-ads" / "whisper.cpp" / "build" / "bin" / "whisper-cli"
+WHISPER_CPP_MODELS = [
+    Path.home() / "Saeed-market-ads" / "whisper.cpp" / "models" / "ggml-base.bin",
+    Path.home() / "Saeed-market-ads" / "whisper.cpp" / "models" / "ggml-tiny.bin",
+]
+
+def _pick_whisper_model() -> Path | None:
+    for candidate in WHISPER_CPP_MODELS:
+        if candidate.exists():
+            return candidate
+    return None
+
+def transcribe_audio_bytes(audio_bytes: bytes) -> tuple[str, str]:
+    if not audio_bytes:
+        return "", "لم يتم التقاط أي صوت."
+
+    import subprocess
+    import tempfile
+
+    model_path = _pick_whisper_model()
+    if not WHISPER_CPP_BIN.exists() or model_path is None:
+        return "", "مسار whisper-cli أو نموذج ggml غير متوفر محلياً."
+
+    try:
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=True) as tmp_wav:
+            tmp_wav.write(audio_bytes)
+            tmp_wav.flush()
+            cmd = [
+                str(WHISPER_CPP_BIN),
+                "-m", str(model_path),
+                "-l", "ar",
+                "-nt",
+                "-np",
+                "-f", tmp_wav.name,
+            ]
+            proc = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=90
+            )
+            if proc.returncode != 0:
+                err_msg = (proc.stderr or proc.stdout or "").strip()[:200]
+                return "", f"تعذر تفريغ الصوت ({proc.returncode}): {err_msg}"
+
+            recognized = " ".join(
+                line.strip()
+                for line in proc.stdout.splitlines()
+                if line.strip()
+            )
+            if not recognized:
+                return "", "لم يتم التعرف على كلام واضح في التسجيل."
+            return recognized, f"whisper.cpp ({model_path.name})"
+
+    except subprocess.TimeoutExpired:
+        return "", "انتهت مهلة تحويل الصوت؛ جرّب تسجيلاً أقصر."
+    except Exception as exc:
+        return "", f"خطأ أثناء تحويل الصوت: {exc}"
+
 def normalize(text):
     text = str(text or "").strip().lower()
     text = text.translate(str.maketrans({
@@ -255,8 +312,35 @@ for message in st.session_state.messages:
         st.markdown(message["content"])
 
 voice_slot = st.empty()
+audio_value = st.audio_input(
+    "🎙️ تحدث إلى SaeedLM",
+    sample_rate=16000,
+    key="saeedlm_audio_input"
+)
+voice_question = ""
 
-question = st.chat_input("اكتب رسالتك إلى SaeedLM...")
+if audio_value is not None:
+    audio_bytes = audio_value.getvalue()
+    audio_sig = (
+        len(audio_bytes),
+        hash(audio_bytes[:256]) if audio_bytes else 0
+    )
+
+    if st.session_state.get("last_audio_sig") != audio_sig:
+        st.session_state["last_audio_sig"] = audio_sig
+
+        with st.spinner("🎧 جاري تحويل الصوت إلى نص..."):
+            spoken_text, stt_status = transcribe_audio_bytes(audio_bytes)
+
+        if spoken_text:
+            voice_question = spoken_text
+            st.success(f"تم سماعك ({stt_status}): {spoken_text}")
+        else:
+            st.info(stt_status)
+
+
+typed_question = st.chat_input("اكتب رسالتك إلى SaeedLM...")
+question = typed_question or voice_question
 
 if question:
     st.session_state.messages.append(
