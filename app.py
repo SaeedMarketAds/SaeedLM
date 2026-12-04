@@ -307,70 +307,6 @@ if st.button("مسح المحادثة"):
     st.session_state.messages = []
     st.rerun()
 
-for message in st.session_state.messages:
-    with st.chat_message(message["role"]):
-        st.markdown(message["content"])
-
-voice_slot = st.empty()
-audio_value = st.audio_input(
-    "🎙️ تحدث إلى SaeedLM",
-    sample_rate=16000,
-    key="saeedlm_audio_input"
-)
-voice_question = ""
-
-if audio_value is not None:
-    audio_bytes = audio_value.getvalue()
-    audio_sig = (
-        len(audio_bytes),
-        hash(audio_bytes[:256]) if audio_bytes else 0
-    )
-
-    if st.session_state.get("last_audio_sig") != audio_sig:
-        st.session_state["last_audio_sig"] = audio_sig
-
-        with st.spinner("🎧 جاري تحويل الصوت إلى نص..."):
-            spoken_text, stt_status = transcribe_audio_bytes(audio_bytes)
-
-        if spoken_text:
-            voice_question = spoken_text
-            st.success(f"تم سماعك ({stt_status}): {spoken_text}")
-        else:
-            st.info(stt_status)
-
-
-typed_question = st.chat_input("اكتب رسالتك إلى SaeedLM...")
-question = typed_question or voice_question
-
-if question:
-    st.session_state.messages.append(
-        {"role": "user", "content": question}
-    )
-    with st.chat_message("user"):
-        st.markdown(question)
-
-    answer = generate_reply(
-        question, vocab, id_to_token, transition
-    )
-
-    st.session_state.messages.append(
-        {"role": "assistant", "content": answer}
-    )
-    safe_journal("interaction", "محادثة SaeedLM", f"المصدر: {LAST_SOURCE} | السؤال: {question[:300]}")
-    with st.chat_message("assistant"):
-        st.markdown(answer)
-
-
-# ===== SAeedLM VOICE + INTERACTIVE LIGHT =====
-latest_answer = next(
-    (
-        m["content"]
-        for m in reversed(st.session_state.messages)
-        if m["role"] == "assistant"
-    ),
-    ""
-)
-
 def render_saeed_voice_component(answer_text: str, avatar_uri: str):
     # حماية النص من إغلاق وسم </script> داخل HTML
     escaped_answer = re.sub(r"</script", "<\\/script", answer_text or "", flags=re.IGNORECASE)
@@ -412,12 +348,12 @@ def render_saeed_voice_component(answer_text: str, avatar_uri: str):
           0% {{
             box-shadow: 0 0 12px #00E5FF, 0 0 25px #00E5FF;
             border-color: #00E5FF;
-            transform: scale(1);
+            transform: none;
           }}
           100% {{
             box-shadow: 0 0 28px #00E5FF, 0 0 55px #D4AF37, 0 0 75px #D4AF37;
             border-color: #D4AF37;
-            transform: scale(1.045);
+            transform: none;
           }}
         }}
         h3 {{
@@ -539,6 +475,71 @@ def render_saeed_voice_component(answer_text: str, avatar_uri: str):
     """
 
     components.html(html, height=340)
+
+voice_slot = st.empty()
+
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+
+audio_value = st.audio_input(
+    "🎙️ تحدث إلى SaeedLM",
+    sample_rate=16000,
+    key="saeedlm_audio_input"
+)
+voice_question = ""
+
+if audio_value is not None:
+    audio_bytes = audio_value.getvalue()
+    audio_sig = (
+        len(audio_bytes),
+        hash(audio_bytes[:256]) if audio_bytes else 0
+    )
+
+    if st.session_state.get("last_audio_sig") != audio_sig:
+        st.session_state["last_audio_sig"] = audio_sig
+
+        with st.spinner("🎧 جاري تحويل الصوت إلى نص..."):
+            spoken_text, stt_status = transcribe_audio_bytes(audio_bytes)
+
+        if spoken_text:
+            voice_question = spoken_text
+            st.success(f"تم سماعك ({stt_status}): {spoken_text}")
+        else:
+            st.info(stt_status)
+
+
+typed_question = st.chat_input("اكتب رسالتك إلى SaeedLM...")
+question = typed_question or voice_question
+
+if question:
+    st.session_state.messages.append(
+        {"role": "user", "content": question}
+    )
+    with st.chat_message("user"):
+        st.markdown(question)
+
+    answer = generate_reply(
+        question, vocab, id_to_token, transition
+    )
+
+    st.session_state.messages.append(
+        {"role": "assistant", "content": answer}
+    )
+    safe_journal("interaction", "محادثة SaeedLM", f"المصدر: {LAST_SOURCE} | السؤال: {question[:300]}")
+    with st.chat_message("assistant"):
+        st.markdown(answer)
+
+
+# ===== SAeedLM VOICE + INTERACTIVE LIGHT =====
+latest_answer = next(
+    (
+        m["content"]
+        for m in reversed(st.session_state.messages)
+        if m["role"] == "assistant"
+    ),
+    ""
+)
 
 with voice_slot.container():
     render_saeed_voice_component(latest_answer, avatar_data_uri)
